@@ -9,6 +9,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include(GNUInstallDirs)
+
 find_package(BZip2 REQUIRED)
 find_package(SQLite3 REQUIRED)
 find_path(LZ4_INCLUDE_DIR NAMES lz4frame.h)
@@ -28,11 +30,15 @@ add_library(rosbagx::rosbagx ALIAS rosbagx)
 target_include_directories(rosbagx
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
         ${LZ4_INCLUDE_DIR}
 )
-target_link_libraries(rosbagx PRIVATE SQLite::SQLite3 BZip2::BZip2 ${LZ4_LIBRARY})
+target_link_libraries(rosbagx PRIVATE
+    SQLite::SQLite3 BZip2::BZip2
+    $<BUILD_INTERFACE:${LZ4_LIBRARY}>
+    $<INSTALL_INTERFACE:rosbagx::lz4>
+)
 target_compile_features(rosbagx PUBLIC cxx_std_17)
 
 if(MSVC)
@@ -68,12 +74,19 @@ if(ROSBAGX_BUILD_EXAMPLES)
     target_link_libraries(example_read_high_state PRIVATE rosbagx::rosbagx)
 endif()
 
-include(GNUInstallDirs)
+set(ROSBAGX_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/rosbagx")
+configure_file(cmake/rosbagxConfig.cmake.in rosbagxConfig.cmake @ONLY)
+
 install(TARGETS rosbagx
     EXPORT rosbagxTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(EXPORT rosbagxTargets
+    NAMESPACE rosbagx::
+    DESTINATION ${ROSBAGX_INSTALL_CMAKEDIR})
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rosbagxConfig.cmake"
+    DESTINATION ${ROSBAGX_INSTALL_CMAKEDIR})
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(FILES LICENSE THIRD_PARTY_NOTICES.md README.md
     DESTINATION ${CMAKE_INSTALL_DOCDIR})

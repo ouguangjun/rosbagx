@@ -1,0 +1,20 @@
+# Static builds need the compression and database libraries at link time.
+if(NOT "@BUILD_SHARED_LIBS@")
+    include(CMakeFindDependencyMacro)
+    find_dependency(SQLite3)
+    find_dependency(BZip2)
+
+    if(NOT TARGET rosbagx::lz4)
+        find_library(ROSBAGX_LZ4_LIBRARY NAMES lz4)
+        if(NOT ROSBAGX_LZ4_LIBRARY)
+            set(rosbagx_FOUND FALSE)
+            set(rosbagx_NOT_FOUND_MESSAGE "LZ4 library is required")
+            return()
+        endif()
+
+        add_library(rosbagx::lz4 UNKNOWN IMPORTED)
+        set_target_properties(rosbagx::lz4 PROPERTIES IMPORTED_LOCATION "${ROSBAGX_LZ4_LIBRARY}")
+    endif()
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/rosbagxTargets.cmake")

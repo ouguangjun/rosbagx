@@ -98,14 +98,37 @@ Point layout (first message)
 
 ## C++ Quick Start
 
-To use rosbagx as a subdirectory, link your target to `rosbagx::rosbagx`.
+Choose one of the following CMake options. Both provide the `rosbagx::rosbagx` target.
+
+### Option 1 · Installed package
+
+After [installing rosbagx](#install-and-uninstall), use `find_package` in your application's `CMakeLists.txt`.
 
 ```cmake
-add_subdirectory(thirdparty/rosbagx EXCLUDE_FROM_ALL)
+find_package(rosbagx CONFIG REQUIRED)
+
+add_executable(my_app main.cpp)
 target_link_libraries(my_app PRIVATE rosbagx::rosbagx)
 ```
 
-Read five IMU samples from a ROS 1 bag or a ROS 2 database. Only the input path changes.
+If you installed to `~/.local`, configure your application with
+`cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/.local"`.
+
+### Option 2 · Build from source
+
+Place the rosbagx source tree in `thirdparty/rosbagx` inside your project. No installation is required.
+
+```cmake
+add_subdirectory(thirdparty/rosbagx EXCLUDE_FROM_ALL)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE rosbagx::rosbagx)
+```
+
+### Read IMU samples
+
+Save the following example as `main.cpp` to read five IMU samples from a ROS 1 bag
+or a ROS 2 database. Only the input path changes.
 
 ```cpp
 #include <iostream>
